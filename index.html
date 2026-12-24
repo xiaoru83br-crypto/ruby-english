@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruby英语私教" />
+  <meta name="theme-color" content="#1e3a5f" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>Ruby 的英语口语私教工作台 V3｜Project_06</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-soft: #f0eee8;
+      --primary: #1e3a5f;
+      --primary-light: #2b507f;
+      --accent: #0f766e;
+      --accent-soft: #e6f4f1;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e2d9;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(30, 58, 95, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #162d4c 0%, #1e3a5f 65%, #115e59 100%);
+      color: #fff;
+      padding: 24px 20px 28px;
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 13px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .timer-display { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-white { background: #fff; color: var(--primary); }
+    .btn-white:hover { background: #f3f4f6; }
+    .btn-ghost { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0d625b; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); }
+    .btn-soft:hover { background: #e6e3da; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .container {
+      max-width: 1180px;
+      margin: -14px auto 0;
+      padding: 0 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--primary); margin-top: 4px; }
+    .stat-sub { font-size: 12px; color: var(--accent); margin-top: 4px; }
+    .progress-track {
+      height: 7px;
+      background: var(--surface-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #14b8a6);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 295px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .heat-cell { aspect-ratio: 1; border-radius: 4px; background: var(--surface-soft); }
+    .heat-cell.lv1 { background: #99f6e4; }
+    .heat-cell.lv2 { background: #2dd4bf; }
+    .heat-cell.lv3 { background: #0f766e; }
+    .heat-cell.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    .scenario-list { max-height: 580px; overflow-y: auto; padding-right: 4px; }
+    .tier-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; margin: 12px 0 6px; }
+    .scenario-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      background: #faf9f6;
+      transition: all 0.15s ease;
+    }
+    .scenario-item:hover { border-color: #cbd5e1; background: #fff; }
+    .scenario-item.active { border-color: var(--primary); background: #eef4fb; }
+    .scenario-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+    .badge-todo { background: #e5e7eb; color: #4b5563; }
+    .badge-doing { background: var(--gold-soft); color: var(--gold); }
+    .badge-done { background: var(--accent-soft); color: var(--accent); }
+
+    /* Level Switcher */
+    .level-switcher {
+      display: flex;
+      gap: 8px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .level-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+    .level-btn.active-easy {
+      background: #ffffff;
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.14);
+    }
+    .level-btn.active-adv {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(30, 58, 95, 0.14);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .audio-box {
+      background: linear-gradient(90deg, #eef6f5 0%, #f5f7fb 100%);
+      border: 1px solid #cce3df;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .audio-meta { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .audio-sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .audio-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    audio { height: 34px; max-width: 280px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-soft);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mode-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Act Section with Visual Scene Banner */
+    .act-block {
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #fcfcfb;
+    }
+    .act-banner {
+      position: relative;
+      height: 185px;
+      overflow: hidden;
+      background: #1e3a5f;
+    }
+    .act-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .act-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.05) 35%, rgba(15, 23, 42, 0.72) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px 18px;
+      color: #fff;
+    }
+    .act-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; opacity: 0.9; text-transform: uppercase; }
+    .act-title { font-size: 17px; font-weight: 700; margin-top: 2px; }
+    .act-body { padding: 14px; }
+
+    .dialogue-line {
+      padding: 12px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .dialogue-line:last-child { margin-bottom: 0; }
+    .dialogue-line.ruby { border-left: 4px solid var(--accent); background: #f9fdfc; }
+    .dialogue-line.alex { border-left: 4px solid #94a3b8; }
+    .line-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .speaker { font-size: 12px; font-weight: 700; color: var(--primary); }
+    .dialogue-line.ruby .speaker { color: var(--accent); }
+    .en-text { font-size: 16px; color: #111827; font-weight: 500; line-height: 1.65; }
+    .en-text strong { color: var(--accent); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+    .zh-text { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .masked { filter: blur(6px); user-select: none; cursor: pointer; transition: filter 0.2s ease; }
+    .masked.revealed { filter: none; }
+    .hidden { display: none !important; }
+
+    .upgrade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .upgrade-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #faf9f6; }
+    .u-old { font-size: 12px; color: #9ca3af; text-decoration: line-through; }
+    .u-new { font-size: 14px; font-weight: 700; color: var(--primary); margin: 4px 0; }
+    .u-why { font-size: 12px; color: var(--muted); }
+
+    .gemini-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .g-mode-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #faf9f6;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .g-mode-card:hover { border-color: #94a3b8; background: #fff; }
+    .g-mode-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .g-mode-title { font-size: 13px; font-weight: 700; color: var(--primary); }
+    .g-mode-desc { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    textarea.prompt-box {
+      width: 100%;
+      min-height: 320px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      background: #faf9f6;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .flashcard {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      text-align: center;
+      cursor: pointer;
+      min-height: 190px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .fc-tag { font-size: 12px; color: var(--muted); }
+    .fc-main { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .fc-answer { margin-top: 10px; padding-top: 12px; border-top: 1px dashed var(--border); width: 100%; }
+    .fc-better { font-size: 17px; font-weight: 700; color: var(--accent); }
+    .fc-why { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+      .upgrade-grid { grid-template-columns: 1fr; }
+      .gemini-modes { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .act-banner { height: 150px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Ruby 的英语口语私教工作台 V3</h1>
+      <p>4 幕图文场景 × 轻松顺口 / 高阶质感双难度切换 × 手机 Gemini Live 活人外教同稿对戏</p>
+    </div>
+    <div class="timer-bar">
+      <span style="font-size:12px;opacity:.85;">本次练习</span>
+      <span class="timer-display" id="timerDisplay">30:00</span>
+      <button class="btn btn-white btn-sm" id="timerToggleBtn" onclick="toggleTimer()">开始</button>
+      <button class="btn btn-ghost btn-sm" onclick="logTimerMinutes()">计入今日</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">连续打卡（Streak）</div>
+      <div class="stat-value"><span id="statStreak">0</span> <span style="font-size:14px;font-weight:500;">天</span></div>
+      <div class="stat-sub" id="todayStatusText">今日待打卡（16:00 提醒补课）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">今日开口时长 / 目标 30 分钟</div>
+      <div class="stat-value"><span id="statTodayMin">0</span> <span style="font-size:14px;font-weight:500;">分钟</span></div>
+      <div class="progress-track"><div class="progress-fill" id="todayProgress" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">场景通关进度（第 1 轮）</div>
+      <div class="stat-value"><span id="statDoneCount">0</span> <span style="font-size:14px;font-weight:500;">/ 20</span></div>
+      <div class="stat-sub">由易到难，先流畅后高级</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">待消灭语病闪卡</div>
+      <div class="stat-value"><span id="statCardCount">0</span> <span style="font-size:14px;font-weight:500;">张</span></div>
+      <div class="stat-sub">自动注入 Gemini 脱稿指令</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- 左侧栏 -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>近 28 天打卡热力图</span>
+          <button class="btn btn-accent btn-sm" onclick="quickCheckIn()">今日打卡 +15m</button>
+        </div>
+        <div class="heatmap" id="heatmap"></div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-soft btn-sm" onclick="copyFeishuSummary()">复制今日摘要（发飞书）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>20 场景螺旋课表</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:500;">点选切换</span>
+        </div>
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+    </div>
+
+    <!-- 右侧主工作区 -->
+    <div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">
+          <div>
+            <span id="currentScenarioTitle">S01｜在厦门接待外国友人</span>
+            <div style="font-size:12px;color:var(--muted);font-weight:400;margin-top:2px;" id="currentScenarioGoal"></div>
+          </div>
+          <select id="statusSelect" onchange="updateScenarioStatus(this.value)" style="width:auto;padding:5px 10px;font-size:12px;">
+            <option value="待开始">状态：待开始</option>
+            <option value="Day 1">状态：Day 1 外教带读</option>
+            <option value="Day 2">状态：Day 2 同稿对戏</option>
+            <option value="Day 3">状态：Day 3 半脱稿</option>
+            <option value="Day 4">状态：Day 4 加压战</option>
+            <option value="已通关">状态：已通关 ✓</option>
+          </select>
+        </div>
+
+        <!-- 难度双版本一键切换 -->
+        <div class="level-switcher" id="levelSwitcher">
+          <button class="level-btn active-easy" id="btnLevelEasy" onclick="setLevel('easy')">🟢 轻松顺口版（推荐先练 · 短句熟词）</button>
+          <button class="level-btn" id="btnLevelAdv" onclick="setLevel('adv')">🔵 高阶质感版（进阶选修 · 六级+/雅思感）</button>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('script', this)">1. 图文提词器 & 真人音频</button>
+          <button class="tab-btn" onclick="switchTab('prompt', this)">2. Gemini Live 活人外教指令</button>
+          <button class="tab-btn" onclick="switchTab('cards', this)">3. 语病升级闪卡</button>
+        </div>
+
+        <!-- Tab 1: 图文提词器 + 真人美音 -->
+        <div id="tab-script">
+          <div id="audioPlayerWrap" class="audio-box hidden">
+            <div>
+              <div class="audio-meta" id="audioTitle">🎧 本课真人级双人美音示范</div>
+              <div class="audio-sub" id="audioSub">神经网络真人质感配音，随当前难度自动切换</div>
+            </div>
+            <div class="audio-controls">
+              <audio id="demoAudio" controls preload="metadata"></audio>
+              <button class="btn btn-soft btn-sm" id="audioRateBtn" onclick="toggleAudioRate()">倍速：1.0x</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="mode-group">
+              <button class="mode-pill active" onclick="setScriptMode('bilingual', this)">Day 1 中英对照</button>
+              <button class="mode-pill" onclick="setScriptMode('en_only', this)">Day 2 对戏提词（隐藏中文）</button>
+              <button class="mode-pill" onclick="setScriptMode('mask_ruby', this)">Day 3 脱稿盲说（遮住我的台词）</button>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="jumpToPromptTab()">去复制 Gemini Live 指令 →</button>
+          </div>
+
+          <div id="dialogueContainer"></div>
+
+          <div id="upgradesSection" style="margin-top:20px;">
+            <div style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:6px;" id="upgradesHeading">
+              本课顺口加分词 & 进阶升级对照
+            </div>
+            <div class="upgrade-grid" id="upgradeGrid"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Gemini Live 3 模式活人外教指令 -->
+        <div id="tab-prompt" class="hidden">
+          <div class="gemini-modes">
+            <div class="g-mode-card active" id="gmode-day1" onclick="setGeminiMode('day1')">
+              <div class="g-mode-title">① Day 1 外教逐句带读</div>
+              <div class="g-mode-desc">自动附带当前难度完整脚本：活人美音一句一句读，停下来等你跟读。</div>
+            </div>
+            <div class="g-mode-card" id="gmode-day2" onclick="setGeminiMode('day2')">
+              <div class="g-mode-title">② Day 2 同看脚本分角色对戏</div>
+              <div class="g-mode-desc">自动附带当前难度脚本：它演对方、你看图念 Ruby，演完可喊 “Let's switch roles” 互换！</div>
+            </div>
+            <div class="g-mode-card" id="gmode-day3" onclick="setGeminiMode('day3')">
+              <div class="g-mode-title">③ Day 3–4 脱稿实战 & 复盘</div>
+              <div class="g-mode-desc">丢掉死台词自由聊天 + 自动注入你未掌握的错题闪卡 + 喊 Wrap up 吐复盘。</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <span style="font-size:12px;color:var(--primary);font-weight:600;" id="promptModeHint">当前已选：轻松顺口版 · Day 1 外教逐句带读</span>
+            <button class="btn btn-accent" onclick="copyPrompt()">📋 一键复制发给 Gemini Live</button>
+          </div>
+          <textarea class="prompt-box" id="promptBox" readonly></textarea>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+            💡 用法：点上面绿色按钮复制 → 粘进 Gemini 对话框发出去 → 手机点 Live 波形图标直接和活人外教开聊！聊完喊一句 <strong>Wrap up</strong>，把复盘粘给 Antigravity 入库。
+          </p>
+        </div>
+
+        <!-- Tab 3: 语病闪卡 -->
+        <div id="tab-cards" class="hidden">
+          <div id="flashcardArea"></div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-bottom:22px;">
+            <button class="btn btn-soft" onclick="prevCard()">上一张</button>
+            <button class="btn btn-accent" onclick="markCardMastered()">✓ 已掌握（移出高频）</button>
+            <button class="btn btn-soft" onclick="nextCard()">下一张</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;">
+            <div style="font-size:14px;font-weight:700;color:var(--primary);margin-bottom:10px;">+ 手动新增一条 Gemini 复盘错句</div>
+            <div class="form-row">
+              <input type="text" id="newMyVersion" placeholder="My version（我当时说的）" />
+              <input type="text" id="newBetterVersion" placeholder="Better version（美式地道版）" />
+            </div>
+            <div style="display:flex;gap:10px;">
+              <input type="text" id="newWhy" placeholder="Why（一句话原因 / 记忆点）" />
+              <button class="btn btn-primary" style="white-space:nowrap;" onclick="addNewCard()">加入闪卡库</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">已复制</div>
+
+<script>
+const SCENARIOS = [
+  {
+    id: "S01",
+    tier: "L1｜破冰与主场自信",
+    title: "在厦门接待外国友人",
+    goal: "热情接机、自然介绍鼓浪屿/厦大/南普陀/中山路、沙茶面与海蛎煎，并热情道别",
+    role: "我的外国朋友 Alex，第一次来中国和厦门，非常期待体验本地风景与美食",
+    partnerName: "Alex",
+    easy: {
+      audioFile: "S01_厦门待客_轻松顺口版_真人美音.mp3",
+      audioLabel: "🎧 S01 轻松顺口版 · 真人双人美音示范（语速舒缓，极好跟读）",
+      chunks: ["show you around", "peaceful atmosphere", "local specialty", "rich, flavorful broth", "oyster omelets & peanut soup", "My pleasure / You're always welcome"],
+      acts: [
+        {
+          tag: "Act 1 · 第一幕",
+          title: "机场见面，热情欢迎",
+          image: "images/s01_act1_airport.jpg",
+          lines: [
+            { speaker: "Ruby", en: "Hi! Welcome to Xiamen! <strong>It's so nice to finally meet you!</strong>", zh: "你好！欢迎来到厦门！终于见到你了，真开心！" },
+            { speaker: "Alex", en: "Thank you! I'm so excited to be here. This is my first time in China!", zh: "谢谢！我很期待这次旅行。这是我第一次来中国！" },
+            { speaker: "Ruby", en: "Really? That's wonderful! I'm a local, so <strong>I'd love to show you around</strong>.", zh: "真的吗？太棒了！我是厦门本地人，很乐意带你四处逛逛。" },
+            { speaker: "Alex", en: "That sounds amazing! What should I see first?", zh: "听起来太棒了！我应该先去哪里看看？" },
+            { speaker: "Ruby", en: "I think you should visit Gulangyu Island. It's one of the most beautiful places in Xiamen.", zh: "我觉得你应该去鼓浪屿。它是厦门最美的地方之一。" }
+          ]
+        },
+        {
+          tag: "Act 2 · 第二幕",
+          title: "介绍厦门好玩的地方",
+          image: "images/s01_act2_gulangyu.jpg",
+          lines: [
+            { speaker: "Alex", en: "What makes Gulangyu so special?", zh: "鼓浪屿有什么特别之处？" },
+            { speaker: "Ruby", en: "<strong>It's famous for</strong> its old buildings, quiet streets, and <strong>peaceful atmosphere</strong>. You can walk around and enjoy the sea views.", zh: "它以老建筑、安静的小街道和宁静的氛围闻名。你可以四处走走，欣赏海景。" },
+            { speaker: "Alex", en: "Sounds lovely! Are there any other places worth visiting?", zh: "听起来真不错！还有其他值得去的地方吗？" },
+            { speaker: "Ruby", en: "Of course! We can also visit Xiamen University, Nanputuo Temple, and Zhongshan Road.", zh: "当然！我们还可以去厦门大学、南普陀寺和中山路。" }
+          ]
+        },
+        {
+          tag: "Act 3 · 第三幕",
+          title: "介绍厦门本地美食",
+          image: "images/s01_act3_food.jpg",
+          lines: [
+            { speaker: "Alex", en: "What about food? What local dishes should I try?", zh: "那美食呢？我应该尝尝哪些当地菜？" },
+            { speaker: "Ruby", en: "Oh, you have to try our seafood and Fujian dishes! My favorite is shacha noodles—it's a <strong>local specialty</strong> with a <strong>rich, flavorful broth</strong>.", zh: "哦，你一定要尝尝我们的海鲜和闽菜！我最喜欢沙茶面——这是当地特色美食，汤底浓郁又有味道。" },
+            { speaker: "Alex", en: "That sounds delicious! I'd love to try it!", zh: "听起来很好吃！我很想尝尝！" },
+            { speaker: "Ruby", en: "Great! I'll take you to a <strong>local spot</strong>. You should also try <strong>oyster omelets</strong> and <strong>peanut soup</strong>!", zh: "太好了！我带你去一家本地馆子。你还应该尝尝海蛎煎和花生汤！" }
+          ]
+        },
+        {
+          tag: "Act 4 · 第四幕",
+          title: "感受厦门生活与热情道别",
+          image: "images/s01_act4_sunset.jpg",
+          lines: [
+            { speaker: "Alex", en: "Xiamen sounds like such a wonderful city! Thank you for showing me around.", zh: "厦门听起来真是一座很棒的城市！谢谢你带我到处逛。" },
+            { speaker: "Ruby", en: "<strong>My pleasure!</strong> The weather here is warm and people are super friendly. Next time, you should come back and stay longer!", zh: "不客气！这里天气温暖，人也特别友好。下次你应该再来，多住一段时间！" },
+            { speaker: "Alex", en: "I'd love to! Thank you for everything!", zh: "我很愿意！谢谢你的一切！" },
+            { speaker: "Ruby", en: "<strong>You're always welcome!</strong> Enjoy Xiamen!", zh: "随时欢迎你！好好享受厦门之旅！" }
+          ]
+        }
+      ],
+      upgrades: [
+        { old: "I can take you to many places.", better: "I'd love to show you around.", why: "短小精悍又热情，东道主最常用的地道口语。" },
+        { old: "It is a very quiet place.", better: "It's famous for its peaceful atmosphere.", why: "atmosphere（氛围）非常好上口，瞬间比 quiet place 更优雅。" },
+        { old: "It is a local food with good soup.", better: "It's a local specialty with a rich, flavorful broth.", why: "specialty（当地特色）+ broth（高汤/汤底），聊美食超好用。" },
+        { old: "I'll take you to a local restaurant.", better: "I'll take you to a local spot.", why: "美式口语里常用 spot 指代“好去处/小馆子”，超级自然。" },
+        { old: "You are welcome.", better: "My pleasure! / You're always welcome!", why: "比干巴巴的 You're welcome 更有温度和礼貌感。" },
+        { old: "海蛎煎 & 花生汤", better: "oyster omelets & peanut soup", why: "厦门待客必会的两道特色小吃地道英文名。" }
+      ]
+    },
+    adv: {
+      audioFile: "S01_厦门待客_真人美音示范.mp3",
+      audioLabel: "🎧 S01 高阶质感版 · 真人双人美音示范（六级+/雅思质感进阶）",
+      chunks: ["No trouble at all", "made it out here", "laid-back coastal vibe", "moves at a gentler pace", "Nothing beats...", "You're in for a real treat", "iconic comfort food"],
+      acts: [
+        {
+          tag: "进阶版 · 接机与城市氛围",
+          title: "自然寒暄 & 厦门松弛感",
+          image: "images/s01_act1_airport.jpg",
+          lines: [
+            { speaker: "Alex", en: "Ruby! It’s so great to finally see you in person. Thanks a ton for coming all the way to pick me up.", zh: "Ruby！终于见到你本人了，太开心了。非常感谢你大老远跑来接我。" },
+            { speaker: "Ruby", en: "Welcome to Xiamen, Alex! <strong>No trouble at all</strong>—honestly, I’m just thrilled you finally <strong>made it out here</strong>. How was the flight?", zh: "欢迎来到厦门，Alex！一点也不麻烦——说真的，我太开心你终于来了。这趟飞行怎么样？" },
+            { speaker: "Alex", en: "Surprisingly smooth, actually. I’m a little jet-lagged, though. Looking out the window just now, the city looks super green and coastal.", zh: "其实意外地顺利，就是有点倒时差。刚才看窗外，这座城市看起来满眼绿意，很有海滨感。" },
+            { speaker: "Ruby", en: "You’ve got a good eye! Xiamen is <strong>known for its laid-back coastal vibe</strong>. Compared to bigger cities like Shanghai or Beijing, life here <strong>moves at a much gentler pace</strong>.", zh: "你眼光真准！厦门就以悠闲的海滨氛围闻名。比起上海、北京那种大城市，这里的生活节奏舒缓得多。" }
+          ]
+        },
+        {
+          tag: "进阶版 · 鼓浪屿与环岛路",
+          title: "高阶画面感景点推荐",
+          image: "images/s01_act2_gulangyu.jpg",
+          lines: [
+            { speaker: "Alex", en: "That sounds like exactly what I need. What’s on the must-do list?", zh: "听起来正是我需要的。有哪些必打卡的？" },
+            { speaker: "Ruby", en: "First, we’re definitely taking a ferry to Gulangyu Island. It’s <strong>a car-free island packed with</strong> historic architecture and quiet alleys—great for just wandering around.", zh: "首先，我们一定要坐渡轮去鼓浪屿。那是一座无车小岛，满是历史建筑和安静的小巷——特别适合随便逛逛。" },
+            { speaker: "Alex", en: "A car-free island? I love that already. And what about the coastline I saw on the map?", zh: "无车小岛？我已经爱上了。那我在地图上看到的海岸线呢？" },
+            { speaker: "Ruby", en: "That’s Huandao Road, our Island Ring Road. <strong>Nothing beats biking along the coast</strong> right before sunset—the sea breeze is amazing.", zh: "那就是环岛路。日落前沿着海岸线骑行简直无敌——海风特别舒服。" }
+          ]
+        },
+        {
+          tag: "进阶版 · 厦门美食诱惑",
+          title: "高级感介绍海鲜与沙茶面",
+          image: "images/s01_act3_food.jpg",
+          lines: [
+            { speaker: "Alex", en: "Now the most important question—what are we eating? I’m starving and ready to try real local food.", zh: "现在问最重要的问题——我们吃什么？我快饿扁了，已经准备好尝尝真正的本地美食了。" },
+            { speaker: "Ruby", en: "<strong>You’re in for a real treat.</strong> Tonight I’ll take you for fresh seafood, and tomorrow morning we’re grabbing shacha noodles—it’s our <strong>iconic local comfort food</strong> with a rich, slightly spicy peanut-based broth.", zh: "你可有口福了。今晚我带你吃新鲜海鲜，明早我们去吃沙茶面——那是我们标志性的本地治愈系美食，汤底浓郁，带点微辣的花生香。" }
+          ]
+        }
+      ],
+      upgrades: [
+        { old: "It's not a problem.", better: "No trouble at all.", why: "比 You're welcome 更温暖大方，东道主必备。" },
+        { old: "I am very happy you came here.", better: "I'm thrilled you finally made it out here.", why: "made it out here 极地道，表示“大老远终于成行”。" },
+        { old: "Xiamen is famous for its relaxed beach feeling.", better: "Xiamen is known for its laid-back coastal vibe.", why: "laid-back + vibe 瞬间拉升地道美式质感。" },
+        { old: "Life here is slower.", better: "Life here moves at a much gentler pace.", why: "极具画面感，非常像受过良好教育的母语者表达。" },
+        { old: "Riding a bike by the sea is the best.", better: "Nothing beats biking along the coast.", why: "Nothing beats + V-ing 万能高分句型！" },
+        { old: "You will eat very delicious food.", better: "You're in for a real treat.", why: "“你可有口福了”，招待朋友超有魅力。" }
+      ]
+    }
+  },
+  {
+    id: "S02",
+    tier: "L1｜破冰与主场自信",
+    title: "自然又有分寸的自我介绍",
+    goal: "优雅介绍律师身份与日常，不背简历、不堆法条，松弛大方",
+    role: "在一场轻松的国际朋友聚会上刚认识的新朋友 Sam，友善健谈、对你的工作和生活很感兴趣",
+    partnerName: "Sam",
+    easy: {
+      audioFile: "S02_自我介绍_轻松顺口版_真人美音.mp3",
+      audioLabel: "🎧 S02 轻松顺口版 · 真人双人美音示范（Sam & Ruby，语速舒缓）",
+      chunks: ["we've known each other for years", "keeps my job interesting", "grabbing a good cup of coffee", "clear my mind and recharge", "Same here", "Sounds like a plan"],
+      acts: [
+        {
+          tag: "Act 1 · 第一幕",
+          title: "轻松开场与打招呼",
+          image: "images/s02_act1_hello.jpg",
+          lines: [
+            { speaker: "Sam", en: "Hi there! I don't think we've met yet. I'm Sam.", zh: "嗨！我们好像还没见过。我叫 Sam。" },
+            { speaker: "Ruby", en: "Hi Sam! Nice to meet you. I'm Ruby.", zh: "嗨 Sam！很高兴认识你。我是 Ruby。" },
+            { speaker: "Sam", en: "Nice to meet you, Ruby! Are you a friend of the host?", zh: "很高兴认识你，Ruby！你是主人的朋友吗？" },
+            { speaker: "Ruby", en: "Yes, <strong>we've known each other for years</strong>. How about you?", zh: "对，我们认识好多年了。你呢？" }
+          ]
+        },
+        {
+          tag: "Act 2 · 第二幕",
+          title: "自然介绍自己的律师职业",
+          image: "images/s02_act2_lawyer.jpg",
+          lines: [
+            { speaker: "Sam", en: "I met him through work last year. So, what do you do, Ruby?", zh: "我去年工作上认识他的。对了，Ruby，你是做什么工作的？" },
+            { speaker: "Ruby", en: "I'm a lawyer. I mostly <strong>help companies with business problems and contracts</strong>.", zh: "我是一名律师。我主要帮企业处理商业问题和合同。" },
+            { speaker: "Sam", en: "Oh, that sounds impressive! Is your job usually pretty busy?", zh: "哇，听起来很厉害！你平时工作很忙吧？" },
+            { speaker: "Ruby", en: "It can be quite busy, yes. Every case is different, so <strong>it keeps my job interesting</strong>.", zh: "确实挺忙的。不过每个案子都不一样，所以这份工作一直很有意思。" }
+          ]
+        },
+        {
+          tag: "Act 3 · 第三幕",
+          title: "聊聊工作之余的放松方式",
+          image: "images/s02_act3_relax.jpg",
+          lines: [
+            { speaker: "Sam", en: "I bet! How do you usually relax after a long week?", zh: "我猜也是！忙完一整周后，你通常怎么放松？" },
+            { speaker: "Ruby", en: "I love <strong>taking walks by the sea</strong> and <strong>grabbing a good cup of coffee</strong>.", zh: "我喜欢去海边散步，再买一杯好喝的咖啡。" },
+            { speaker: "Sam", en: "That sounds so peaceful! Living near the coast is really a plus.", zh: "听起来太惬意了！住在海边真是个大加分项。" },
+            { speaker: "Ruby", en: "Totally! It really helps me <strong>clear my mind and recharge</strong>.", zh: "真的！那特别能帮我放空大脑、重新充电。" }
+          ]
+        },
+        {
+          tag: "Act 4 · 第四幕",
+          title: "自然收尾、保持联系",
+          image: "images/s02_act4_toast.jpg",
+          lines: [
+            { speaker: "Sam", en: "Well, it's been really great talking to you, Ruby!", zh: "跟你聊天真的很愉快，Ruby！" },
+            { speaker: "Ruby", en: "<strong>Same here</strong>, Sam! It's always fun meeting new people here.", zh: "我也是，Sam！在这里认识新朋友总是很开心。" },
+            { speaker: "Sam", en: "Let's definitely <strong>catch up again</strong> before the night is over.", zh: "今晚结束前我们一定要再聊几句。" },
+            { speaker: "Ruby", en: "<strong>Sounds like a plan!</strong> Enjoy the rest of the evening!", zh: "就这么说定了！祝你今晚玩得开心！" }
+          ]
+        }
+      ],
+      upgrades: [
+        { old: "We are friends for a long time.", better: "We've known each other for years.", why: "现在完成时 + for years，地道又自然。" },
+        { old: "My job is very interesting.", better: "It keeps my job interesting.", why: "keep + 宾语 + 形容词，极顺口的母语者结构。" },
+        { old: "buying a cup of coffee", better: "grabbing a good cup of coffee", why: "美式口语里高频用 grab 代替 buy，松弛感十足。" },
+        { old: "It helps me rest.", better: "It really helps me clear my mind and recharge.", why: "放空大脑+充电，非常契合职场人气质。" },
+        { old: "Me too!", better: "Same here!", why: "比 Me too 更成熟自然，老外社交高频词。" },
+        { old: "Okay, let's do that.", better: "Sounds like a plan!", why: "“就这么说定了！”，超地道美式收尾。" }
+      ]
+    },
+    adv: {
+      audioFile: "S02_自我介绍_高阶质感版_真人美音.mp3",
+      audioLabel: "🎧 S02 高阶质感版 · 真人双人美音示范（Sam & Ruby，六级+/雅思质感）",
+      chunks: ["corporate governance & commercial disputes", "wear a few different hats", "keeps me on my toes", "unwind by the coast", "recharge my batteries", "Likewise"],
+      acts: [
+        {
+          tag: "进阶版 · 高级合伙人自然破冰",
+          title: "有质感地介绍律师职业",
+          image: "images/s02_act2_lawyer.jpg",
+          lines: [
+            { speaker: "Sam", en: "So Ruby, what keeps you busy these days?", zh: "对了 Ruby，你最近都在忙些什么？" },
+            { speaker: "Ruby", en: "I'm a partner at a law firm. I mainly focus on <strong>corporate governance and commercial disputes</strong>—basically helping businesses navigate tricky legal risks.", zh: "我是律所合伙人，主要做公司治理和商事争议解决——简单说就是帮企业化解棘手的法律风险。" },
+            { speaker: "Sam", en: "That sounds intense! Do you ever get tired of the pressure?", zh: "听起来强度好大！你不会觉得压力很大吗？" },
+            { speaker: "Ruby", en: "I <strong>wear a few different hats</strong> at the firm, so no two days are alike. It definitely <strong>keeps me on my toes</strong>, which I actually enjoy.", zh: "我在所里身兼数职，每天都不一样。它确实让我时刻保持敏锐，其实我挺享受这种感觉的。" }
+          ]
+        },
+        {
+          tag: "进阶版 · 松弛收尾与社交礼仪",
+          title: "高阶精力管理与道别",
+          image: "images/s02_act4_toast.jpg",
+          lines: [
+            { speaker: "Sam", en: "How do you switch off after work?", zh: "那你下班后怎么切换回放松状态？" },
+            { speaker: "Ruby", en: "I love <strong>unwinding by the coast</strong> with a quiet walk—nothing helps me <strong>recharge my batteries</strong> faster.", zh: "我喜欢去海边安安静静散个步——没有什么比这更能让我快速回血了。" },
+            { speaker: "Sam", en: "It's been a real pleasure meeting you, Ruby.", zh: "认识你真的很荣幸，Ruby。" },
+            { speaker: "Ruby", en: "<strong>Likewise</strong>, Sam! Let's definitely catch up again later tonight.", zh: "彼此彼此，Sam！今晚晚点我们一定再多聊几句。" }
+          ]
+        }
+      ],
+      upgrades: [
+        { old: "I help companies with business problems.", better: "I focus on corporate governance and commercial disputes.", why: "精准专业又不生硬，匹配高级合伙人身份。" },
+        { old: "I do many different things at work.", better: "I wear a few different hats at the firm.", why: "wear different hats（身兼数职），极地道职场美语。" },
+        { old: "It keeps my job interesting.", better: "It definitely keeps me on my toes.", why: "keep someone on their toes（让人时刻保持敏锐）。" },
+        { old: "I relax by the sea.", better: "I love unwinding by the coast to recharge my batteries.", why: "unwind + recharge my batteries，高级感拉满。" }
+      ]
+    }
+  },
+  { id: "S03", tier: "L1｜破冰与主场自信", title: "餐厅点菜与美食文化分享", goal: "询问推荐、沟通忌口、介绍中餐、买单礼仪", role: "一家美式/融合餐厅热情的服务员或同桌外国友人", partnerName: "Server", chunks: ["What do you recommend?", "not too spicy, please", "It's on me tonight"] },
+  { id: "S04", tier: "L1｜破冰与主场自信", title: "咖啡馆轻松闲聊（Small Talk）", goal: "聊周末、咖啡、运动，自然接话不冷场", role: "在咖啡馆偶遇并相谈甚欢的外国友人", partnerName: "Emma", chunks: ["relax over the weekend", "I'm a big fan of...", "Speaking of which..."] },
+  { id: "S05", tier: "L1｜破冰与主场自信", title: "优雅告别与保持联系", goal: "表达尽兴、约定下次、自然交换联系方式", role: "刚一起吃完晚饭准备道别的外国朋友", partnerName: "Alex", chunks: ["I had a great time tonight", "Let's stay in touch", "Text me when you get home"] },
+  { id: "S06", tier: "L2｜质感生活与情绪表达", title: "出国机场与海关问答", goal: "清晰从容说明行程、职业与停留安排", role: "礼貌但严谨的美国机场海关入境官员", partnerName: "Officer", chunks: ["here for travel / business", "I'm staying at...", "Here is my return flight"] },
+  { id: "S07", tier: "L2｜质感生活与情绪表达", title: "精品酒店入住与需求沟通", goal: "表达房型偏好、延迟退房、询问周边好去处", role: "精品酒店前台礼宾经理", partnerName: "Concierge", chunks: ["a quiet room", "late checkout if possible", "local spots nearby"] },
+  { id: "S08", tier: "L2｜质感生活与情绪表达", title: "聊旅行、电影与好书", goal: "用有画面感的词描述难忘体验（衔接雅思 Part 2）", role: "同样热爱旅行和阅读的外国朋友", partnerName: "Claire", chunks: ["really touched me", "off the beaten path", "gave me a fresh perspective"] },
+  { id: "S09", tier: "L2｜质感生活与情绪表达", title: "健康、精力管理与生活方式", goal: "聊高压工作下的运动、睡眠与减压方式", role: "注重生活平衡的国外职场朋友", partnerName: "David", chunks: ["recharge my batteries", "keep a good balance", "help me unwind"] },
+  { id: "S10", tier: "L2｜质感生活与情绪表达", title: "委婉拒绝与礼貌提建议", goal: "守住边界又不伤和气，给出有同理心的建议", role: "向你发出临时邀约或寻求建议的朋友", partnerName: "Mike", chunks: ["I'd love to, but my schedule is packed", "Have you thought about...", "take a rain check"] },
+  { id: "S11", tier: "L3｜专业人士的轻商务", title: "用大白话向老外解释你的律师工作", goal: "解释民商事争议与公司治理，不堆砌晦涩法条", role: "对中国商业法律实务好奇的外国企业家", partnerName: "Mark", chunks: ["handle business disputes", "prevent risks early", "bridge law and business"] },
+  { id: "S12", tier: "L3｜专业人士的轻商务", title: "招待外宾晚宴与祝酒寒暄", goal: "介绍菜品、简短大方的欢迎辞与祝酒词", role: "受邀参加商务晚宴的外籍合作伙伴", partnerName: "Guest", chunks: ["Here's to a great partnership", "Please make yourself at home", "Let me introduce this dish"] },
+  { id: "S13", tier: "L3｜专业人士的轻商务", title: "跨国线上会议开场与同步进展", goal: "顺畅寒暄、清晰陈述 3 点核心进展与下一步", role: "海外律所或跨国企业法务对接人", partnerName: "Partner", chunks: ["Let's jump right in", "Here's a quick update", "just to make sure we're on the same page"] },
+  { id: "S14", tier: "L3｜专业人士的轻商务", title: "礼貌表达不同观点与博弈", goal: "先肯定再转折，专业稳住己方立场", role: "在商业条款上有不同意见的合作方", partnerName: "Counsel", chunks: ["I see your point, however...", "From a practical side", "find some middle ground"] },
+  { id: "S15", tier: "L3｜专业人士的轻商务", title: "处理沟通误会与危机公关", goal: "迅速澄清误解、表达诚意、提出解决方案", role: "因信息差而略显焦虑的客户或合作伙伴", partnerName: "Client", chunks: ["Let me clear that up", "I totally understand your concern", "Here is how we can fix it"] },
+  { id: "S16", tier: "L4｜思辨表达与自由发挥", title: "聊 AI 与未来工作方式", goal: "分享用 AI 提效的体验，探讨人类不可替代的价值", role: "科技行业创业者，对 AI 改变法律行业充满兴趣", partnerName: "Founder", chunks: ["a huge boost for productivity", "human judgment and empathy", "work with AI"] },
+  { id: "S17", tier: "L4｜思辨表达与自由发挥", title: "聊中西方文化与商业思维差异", goal: "客观有趣地对比待客、人情与契约精神", role: "第一次来中国考察的欧美商业顾问", partnerName: "Advisor", chunks: ["trust vs. contracts", "cultural differences", "read between the lines"] },
+  { id: "S18", tier: "L4｜思辨表达与自由发挥", title: "即兴讲一个生动的小故事", goal: "驾驭过去时态与转折词，讲一件近期难忘的事", role: "在晚茶时间听你分享趣事的好友", partnerName: "Friend", chunks: ["Long story short", "All of a sudden", "Looking back, it was funny"] },
+  { id: "S19", tier: "L4｜思辨表达与自由发挥", title: "商业观察与热点评论", goal: "观点+理由+例子三段式点评商业现象", role: "喜欢深度探讨商业趋势的播客主持人", partnerName: "Host", chunks: ["At the end of the day", "a double-edged sword", "A good example is..."] },
+  { id: "S20", tier: "L4｜思辨表达与自由发挥", title: "全真自由对话 / 雅思口语模拟", goal: "15 分钟多话题无缝切换综合实战", role: "温和专业的雅思口语考官（美音）", partnerName: "Examiner", chunks: ["That's a great question", "To put it simply", "On the other hand"] }
+];
+
+const DEFAULT_STATE = {
+  currentId: "S01",
+  level: "easy",
+  statuses: { S01: "Day 1" },
+  dailyMinutes: {},
+  cards: [
+    { id: 1, scenario: "S01", my: "I can take you to visit many places.", better: "I'd love to show you around.", why: "短小热情，接待朋友最常用的地道美式表达。", mastered: false },
+    { id: 2, scenario: "S01", my: "It is a local food with very good soup.", better: "It's a local specialty with a rich, flavorful broth.", why: "specialty（特色菜）+ broth（汤底），介绍中餐超顺口。", mastered: false },
+    { id: 3, scenario: "S01", my: "You are welcome.", better: "My pleasure! / You're always welcome!", why: "比干巴巴的 You're welcome 更有温度和礼貌感。", mastered: false }
+  ]
+};
+
+let state = loadState();
+let scriptMode = "bilingual";
+let geminiMode = "day1";
+let audioRate = 1.0;
+let cardIdx = 0;
+let cardFlipped = false;
+let timerSeconds = 30 * 60;
+let timerRunning = false;
+let timerInterval = null;
+let elapsedSessionSec = 0;
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("ruby_english_workbench_v3");
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  localStorage.setItem("ruby_english_workbench_v3", JSON.stringify(state));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function calcStreak() {
+  let streak = 0;
+  const d = new Date();
+  for (let i = 0; i < 365; i++) {
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if ((state.dailyMinutes[k] || 0) > 0) streak++;
+    else if (i > 0) break;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+function renderStats() {
+  const tk = todayKey();
+  const todayMin = state.dailyMinutes[tk] || 0;
+  document.getElementById("statStreak").textContent = calcStreak();
+  document.getElementById("statTodayMin").textContent = todayMin;
+  document.getElementById("todayProgress").style.width = Math.min(100, Math.round((todayMin / 30) * 100)) + "%";
+  document.getElementById("todayStatusText").textContent = todayMin >= 30
+    ? "🎉 今日 30 分钟目标已达成！"
+    : todayMin > 0 ? `已练 ${todayMin} 分钟，还差 ${30 - todayMin} 分钟达标` : "今日待打卡（16:00 提醒补课）";
+
+  document.getElementById("statDoneCount").textContent = Object.values(state.statuses).filter(s => s === "已通关").length;
+  document.getElementById("statCardCount").textContent = state.cards.filter(c => !c.mastered).length;
+  renderHeatmap();
+}
+
+function renderHeatmap() {
+  const wrap = document.getElementById("heatmap");
+  wrap.innerHTML = "";
+  const today = new Date();
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const min = state.dailyMinutes[k] || 0;
+    const cell = document.createElement("div");
+    cell.className = "heat-cell" + (min >= 30 ? " lv3" : min >= 15 ? " lv2" : min > 0 ? " lv1" : "") + (i === 0 ? " today" : "");
+    cell.title = `${k}：${min} 分钟`;
+    wrap.appendChild(cell);
+  }
+}
+
+function renderScenarioList() {
+  const container = document.getElementById("scenarioList");
+  container.innerHTML = "";
+  let lastTier = "";
+  SCENARIOS.forEach(s => {
+    if (s.tier !== lastTier) {
+      const tl = document.createElement("div");
+      tl.className = "tier-label";
+      tl.textContent = s.tier;
+      container.appendChild(tl);
+      lastTier = s.tier;
+    }
+    const st = state.statuses[s.id] || "待开始";
+    const badgeCls = st === "已通关" ? "badge-done" : st === "待开始" ? "badge-todo" : "badge-doing";
+    const div = document.createElement("div");
+    div.className = "scenario-item" + (state.currentId === s.id ? " active" : "");
+    div.onclick = () => selectScenario(s.id);
+    div.innerHTML = `<span class="scenario-name">${s.id} ${s.title}</span><span class="badge ${badgeCls}">${st}</span>`;
+    container.appendChild(div);
+  });
+}
+
+function getCurrentScenario() {
+  return SCENARIOS.find(s => s.id === state.currentId) || SCENARIOS[0];
+}
+
+function getActiveVariant(sc) {
+  if (sc.easy && sc.adv) {
+    return state.level === "adv" ? sc.adv : sc.easy;
+  }
+  return null;
+}
+
+function setLevel(lv) {
+  state.level = lv;
+  saveState();
+  updateLevelButtons();
+  renderWorkspace();
+  showToast(lv === "easy" ? "已切回：🟢 轻松顺口版（短句好上口）" : "已切换：🔵 高阶质感版（进阶选修）");
+}
+
+function updateLevelButtons() {
+  const bEasy = document.getElementById("btnLevelEasy");
+  const bAdv = document.getElementById("btnLevelAdv");
+  bEasy.className = "level-btn" + (state.level === "easy" ? " active-easy" : "");
+  bAdv.className = "level-btn" + (state.level === "adv" ? " active-adv" : "");
+}
+
+function selectScenario(id) {
+  state.currentId = id;
+  saveState();
+  renderScenarioList();
+  renderWorkspace();
+}
+
+function updateScenarioStatus(val) {
+  state.statuses[state.currentId] = val;
+  saveState();
+  renderScenarioList();
+  renderStats();
+  showToast(`已更新 ${state.currentId} 状态为：${val}`);
+}
+
+function stripTags(html) {
+  return html.replace(/<[^>]+>/g, "");
+}
+
+function renderWorkspace() {
+  updateLevelButtons();
+  const sc = getCurrentScenario();
+  const variant = getActiveVariant(sc);
+  document.getElementById("currentScenarioTitle").textContent = `${sc.id}｜${sc.title}`;
+  document.getElementById("currentScenarioGoal").textContent = `本课目标：${sc.goal}`;
+  document.getElementById("statusSelect").value = state.statuses[sc.id] || "待开始";
+
+  const audioWrap = document.getElementById("audioPlayerWrap");
+  const audioEl = document.getElementById("demoAudio");
+  if (variant && variant.audioFile) {
+    audioWrap.classList.remove("hidden");
+    document.getElementById("audioTitle").textContent = variant.audioLabel;
+    if (audioEl.getAttribute("src") !== variant.audioFile) {
+      audioEl.setAttribute("src", variant.audioFile);
+      audioEl.playbackRate = audioRate;
+    }
+  } else {
+    audioWrap.classList.add("hidden");
+  }
+
+  renderDialogue(sc, variant);
+  renderPrompt();
+  renderFlashcard();
+}
+
+function toggleAudioRate() {
+  audioRate = audioRate === 1.0 ? 0.85 : audioRate === 0.85 ? 1.15 : 1.0;
+  document.getElementById("audioRateBtn").textContent = `倍速：${audioRate}x`;
+  document.getElementById("demoAudio").playbackRate = audioRate;
+}
+
+function renderDialogue(sc, variant) {
+  const wrap = document.getElementById("dialogueContainer");
+  const upSec = document.getElementById("upgradesSection");
+  const upGrid = document.getElementById("upgradeGrid");
+  wrap.innerHTML = "";
+  upGrid.innerHTML = "";
+
+  if (!variant || !variant.acts) {
+    wrap.innerHTML = `
+      <div style="padding:28px;text-align:center;background:#faf9f6;border-radius:12px;border:1px dashed var(--border);">
+        <div style="font-size:15px;font-weight:700;color:var(--primary);margin-bottom:8px;">${sc.id}《${sc.title}》图文脚本尚未生成</div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">你可以随时切换到「2. Gemini Live 活人外教指令」自由开聊，或对 Antigravity 说一句：<br><strong>“帮我按 V3 轻松顺口版生成 ${sc.id} 的图文脚本和真人美音 MP3”</strong></p>
+        <div style="font-size:12px;color:var(--accent);">预置顺口词块：${(sc.chunks || []).join(" · ")}</div>
+      </div>`;
+    upSec.classList.add("hidden");
+    return;
+  }
+
+  let globalLineIdx = 0;
+  variant.acts.forEach(act => {
+    const actEl = document.createElement("div");
+    actEl.className = "act-block";
+    let linesHtml = "";
+    act.lines.forEach(line => {
+      globalLineIdx++;
+      const isRuby = line.speaker === "Ruby";
+      const enMaskClass = (scriptMode === "mask_ruby" && isRuby) ? "en-text masked" : "en-text";
+      const zhHiddenClass = (scriptMode === "en_only") ? "zh-text hidden" : "zh-text";
+      linesHtml += `
+        <div class="dialogue-line ${isRuby ? "ruby" : "alex"}">
+          <div class="line-head">
+            <span class="speaker">${isRuby ? `第 ${globalLineIdx} 句 · Ruby（你的台词）` : `第 ${globalLineIdx} 句 · ${line.speaker}（外教扮演）`}</span>
+            ${scriptMode === "mask_ruby" && isRuby ? '<span style="font-size:11px;color:var(--muted);">点击模糊处偷看答案</span>' : ''}
+          </div>
+          <div class="${enMaskClass}" onclick="this.classList.toggle('revealed')">${line.en}</div>
+          <div class="${zhHiddenClass}">${line.zh}</div>
+        </div>`;
+    });
+
+    actEl.innerHTML = `
+      <div class="act-banner">
+        <img src="${act.image}" alt="${act.title}" loading="lazy" />
+        <div class="act-overlay">
+          <div class="act-tag">${act.tag}</div>
+          <div class="act-title">${act.title}</div>
+        </div>
+      </div>
+      <div class="act-body">${linesHtml}</div>`;
+    wrap.appendChild(actEl);
+  });
+
+  if (variant.upgrades && variant.upgrades.length) {
+    upSec.classList.remove("hidden");
+    document.getElementById("upgradesHeading").textContent = state.level === "easy"
+      ? "本课 6 个顺口加分词（零压力记住）"
+      : "本课 6 组高阶质感替换（进阶选修）";
+    variant.upgrades.forEach(u => {
+      const card = document.createElement("div");
+      card.className = "upgrade-card";
+      card.innerHTML = `
+        <div class="u-old">${u.old}</div>
+        <div class="u-new">${u.better}</div>
+        <div class="u-why">${u.why}</div>`;
+      upGrid.appendChild(card);
+    });
+  } else {
+    upSec.classList.add("hidden");
+  }
+}
+
+function setScriptMode(mode, btn) {
+  scriptMode = mode;
+  document.querySelectorAll(".mode-pill").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const sc = getCurrentScenario();
+  renderDialogue(sc, getActiveVariant(sc));
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ["script", "prompt", "cards"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+  });
+}
+
+function jumpToPromptTab() {
+  const btns = document.querySelectorAll(".tab-btn");
+  switchTab("prompt", btns[1]);
+}
+
+function setGeminiMode(mode) {
+  geminiMode = mode;
+  ["day1", "day2", "day3"].forEach(m => {
+    document.getElementById("gmode-" + m).classList.toggle("active", m === mode);
+  });
+  renderPrompt();
+}
+
+function buildScriptPlainText(variant) {
+  if (!variant || !variant.acts) return "（本课暂无预设脚本，请围绕场景目标用轻松短句与我自然对话）";
+  let lines = [];
+  let n = 0;
+  variant.acts.forEach(act => {
+    lines.push(`\n[${act.tag}：${act.title}]`);
+    act.lines.forEach(l => {
+      n++;
+      lines.push(`${n}. ${l.speaker}: ${stripTags(l.en)}`);
+    });
+  });
+  return lines.join("\n").trim();
+}
+
+function renderPrompt() {
+  const sc = getCurrentScenario();
+  const variant = getActiveVariant(sc);
+  const lvLabel = state.level === "easy" ? "🟢 轻松顺口版（短句熟词）" : "🔵 高阶质感版（六级+/雅思感）";
+  const chunks = (variant && variant.chunks) ? variant.chunks : (sc.chunks || []);
+  const scriptText = buildScriptPlainText(variant);
+
+  const modeNames = {
+    day1: "Day 1 外教逐句带读（含完整脚本）",
+    day2: "Day 2 同看脚本分角色对戏（含完整脚本）",
+    day3: "Day 3–4 脱稿实战 & 错题扫雷"
+  };
+  document.getElementById("promptModeHint").textContent = `当前已选：${lvLabel} · ${modeNames[geminiMode]}`;
+
+  const activeErrors = state.cards.filter(c => !c.mastered).slice(0, 3);
+  const errorText = activeErrors.length
+    ? activeErrors.map((c, i) => `  ${i+1}. 避免说 "${c.my}" → 尽量用 "${c.better}"`).join("\n")
+    : "  暂无历史错题，本次轻松自然发挥即可。";
+
+  let text = "";
+  if (geminiMode === "day1") {
+    text = `你现在是一位温暖、耐心、极具活人感的地道美式英语（US English）外教。
+我们正在练习【${sc.id} ${sc.title} - ${lvLabel}】，今天是 **Day 1：逐句带读与影子跟读**。
+
+【我们要一起练的完整脚本】
+${scriptText}
+
+【带读规则（非常重要）】
+1. 请用非常自然、轻松、像老朋友聊天一样的真人美式语调，绝对不要像念课本的机器人。
+2. 从第 1 句开始，你先自然清晰地读一遍这句英文，然后立刻停下来等我跟读。
+3. 我跟读完后，用 1 句简短鼓励回应我；只有当你清晰听出我某个词的重音或发音可以更自然时，才花 5 秒示范一下让我再跟读一遍（不要根据文字转写误差瞎猜发音）。
+4. 接着带我读下一句，轻松顺畅地把整份脚本顺完。
+5. 本次重点帮我把这些短语读顺口：${chunks.join(" / ")}。
+
+准备好了请用一句简短热情的美式英文打个招呼，然后直接带我读第 1 句！`;
+  } else if (geminiMode === "day2") {
+    text = `你现在是我的地道美式英语（US English）口语外教兼对戏搭档。
+我们正在练习【${sc.id} ${sc.title} - ${lvLabel}】，今天是 **Day 2：同看同一份脚本·分角色对戏**。
+
+【我们共同看的完整脚本】
+${scriptText}
+
+【对戏规则（非常重要）】
+1. 你扮演 **${sc.partnerName || "对方"}**，我看着手头的脚本扮演 **Ruby**。
+2. 请严格按照脚本里 ${sc.partnerName || "对方"} 的台词，用极度自然、有情绪起伏的真人美式口语说出来，每次只说你这一轮的台词，说完就停下来等我念 Ruby 的台词。
+3. 我念台词时请耐心听完，不要中途打断我；即使稍微停顿也自然等我说完再接下一句。
+4. 顺完一遍后，问我一句要不要互换角色（“Want to switch roles?”）——如果我同意，你就演 Ruby，让我亲耳听你用真人语调示范 Ruby 的台词！
+5. 当我说 “Wrap up” 时，给我 2 条最值钱的语调/流畅度小建议。
+
+准备好了请直接入戏，等我先开口或由你顺着脚本开启第 1 句！`;
+  } else {
+    const levelStyle = state.level === "easy"
+      ? "请以生活化、自然好上口的短句为主（每句 6–14 个词左右），先让我聊得流畅自信，不要用太拗口的书面长句吓到我。"
+      : "请保持成熟得体的六级+/职场高阶日常质感，适当引导我使用更有画面感的美式表达。";
+
+    text = `你现在是我的美式英语口语搭子，同时也是一名经验丰富的口语私教。
+我是一名中国执业律师，偏好地道美式英语（US English）。${levelStyle}
+
+【本次脱稿实战任务】
+- 当前场景：${sc.id} ${sc.title}（${sc.goal}）
+- 你的角色：${sc.role}
+- 请自然引导我用出这些表达：${chunks.join(" / ")}
+- 我近期容易犯的语病（若我再次犯错请重点提醒）：
+${errorText}
+
+【对话与纠错规则】
+1. 全程美式英语，每次只说 1–3 句简短的话，像真实朋友一样有观点、有好奇心，不要每次都以问题结尾。
+2. 不要在我说话中途打断，也不要每句都纠错；每 3–5 轮在自然间隙集中纠正 1–2 个最值得改进的点，格式：My version / Better version / Why。
+3. 语音模式下只在确实能清晰听出发音/重音问题时才提建议，绝对不要根据文字转写误差瞎猜我的发音。
+4. 我卡壳时请耐心等待，必要时只给 2–3 个关键词或句子开头，让我自己组织语言。
+5. 当我说 “Wrap up” 或 “结束复盘” 时，请用中英文输出精简复盘：①今日亮点 ②3–5条 My version | Better version | Why ③1个最大卡壳点 ④明天重练的1个小目标。
+
+准备好了请直接进入角色，用一句简短自然的美式英语向我打招呼吧！`;
+  }
+
+  document.getElementById("promptBox").value = text;
+}
+
+function copyPrompt() {
+  navigator.clipboard.writeText(document.getElementById("promptBox").value)
+    .then(() => showToast("已复制！粘贴给 Gemini 发出去后，手机点语音即可开练"));
+}
+
+/* Flashcards */
+function getActiveCards() {
+  const active = state.cards.filter(c => !c.mastered);
+  return active.length ? active : state.cards;
+}
+
+function renderFlashcard() {
+  const area = document.getElementById("flashcardArea");
+  const list = getActiveCards();
+  if (!list.length) {
+    area.innerHTML = `<div class="flashcard"><div class="fc-main">🎉 闪卡已全部清空！</div></div>`;
+    return;
+  }
+  if (cardIdx >= list.length) cardIdx = 0;
+  const c = list[cardIdx];
+  area.innerHTML = `
+    <div class="flashcard" onclick="toggleFlip()">
+      <div class="fc-tag">${c.scenario} · 第 ${cardIdx + 1} / ${list.length} 张（点击卡片翻看答案）${c.mastered ? " · 已掌握" : ""}</div>
+      <div class="fc-main">“${c.my}”</div>
+      <div class="fc-answer ${cardFlipped ? "" : "hidden"}">
+        <div class="fc-better">${c.better}</div>
+        <div class="fc-why">${c.why}</div>
+      </div>
+    </div>`;
+}
+
+function toggleFlip() { cardFlipped = !cardFlipped; renderFlashcard(); }
+function nextCard() { cardIdx = (cardIdx + 1) % getActiveCards().length; cardFlipped = false; renderFlashcard(); }
+function prevCard() { const n = getActiveCards().length; cardIdx = (cardIdx - 1 + n) % n; cardFlipped = false; renderFlashcard(); }
+function markCardMastered() {
+  const c = getActiveCards()[cardIdx];
+  if (!c) return;
+  c.mastered = true;
+  saveState();
+  cardFlipped = false;
+  renderStats();
+  renderPrompt();
+  renderFlashcard();
+  showToast("太棒了！已标记掌握");
+}
+
+function addNewCard() {
+  const my = document.getElementById("newMyVersion").value.trim();
+  const better = document.getElementById("newBetterVersion").value.trim();
+  const why = document.getElementById("newWhy").value.trim();
+  if (!my || !better) { showToast("请至少填写 My version 和 Better version"); return; }
+  state.cards.unshift({ id: Date.now(), scenario: state.currentId, my, better, why: why || "Gemini 复盘提炼", mastered: false });
+  saveState();
+  document.getElementById("newMyVersion").value = "";
+  document.getElementById("newBetterVersion").value = "";
+  document.getElementById("newWhy").value = "";
+  cardIdx = 0;
+  cardFlipped = false;
+  renderStats();
+  renderPrompt();
+  renderFlashcard();
+  showToast("已加入闪卡库，并自动注入下次 Gemini 脱稿指令！");
+}
+
+/* Timer & Check-in */
+function updateTimerDisplay() {
+  const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+  const s = String(timerSeconds % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+}
+
+function toggleTimer() {
+  const btn = document.getElementById("timerToggleBtn");
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    btn.textContent = "继续";
+  } else {
+    timerRunning = true;
+    btn.textContent = "暂停";
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        elapsedSessionSec++;
+        updateTimerDisplay();
+      } else {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = "完成";
+        addMinutes(30);
+        showToast("🎉 30 分钟练习完成，已自动打卡！");
+      }
+    }, 1000);
+  }
+}
+
+function addMinutes(min) {
+  const tk = todayKey();
+  state.dailyMinutes[tk] = (state.dailyMinutes[tk] || 0) + min;
+  saveState();
+  renderStats();
+}
+
+function logTimerMinutes() {
+  const mins = Math.max(1, Math.round(elapsedSessionSec / 60));
+  if (elapsedSessionSec < 30) {
+    addMinutes(15);
+    showToast("已手动计入 15 分钟打卡！");
+  } else {
+    addMinutes(mins);
+    elapsedSessionSec = 0;
+    timerSeconds = 30 * 60;
+    updateTimerDisplay();
+    showToast(`已计入本次 ${mins} 分钟练习！`);
+  }
+}
+
+function quickCheckIn() {
+  addMinutes(15);
+  showToast("打卡成功 +15 分钟！继续保持连胜");
+}
+
+function copyFeishuSummary() {
+  const tk = todayKey();
+  const sc = getCurrentScenario();
+  const min = state.dailyMinutes[tk] || 0;
+  const st = state.statuses[sc.id] || "进行中";
+  const lv = state.level === "easy" ? "轻松顺口版" : "高阶质感版";
+  const summary = `【Ruby 英语口语打卡｜${tk}】\n- 练习场景：${sc.id} ${sc.title}（${lv}）\n- 当前进度：${st}\n- 今日时长：${min} 分钟（连续打卡 ${calcStreak()} 天）`;
+  navigator.clipboard.writeText(summary).then(() => showToast("已复制今日打卡摘要，可直接粘进飞书！"));
+}
+
+renderStats();
+renderScenarioList();
+renderWorkspace();
+</script>
+</body>
+</html>

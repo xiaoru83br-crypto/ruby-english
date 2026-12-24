@@ -1,0 +1,15 @@
+{
+  "name": "Ruby 的英语口语私教工作台",
+  "short_name": "Ruby英语私教",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
