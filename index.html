@@ -578,9 +578,12 @@
             <button class="btn btn-accent" onclick="copyPrompt()">📋 一键复制发给 Gemini Live</button>
           </div>
           <textarea class="prompt-box" id="promptBox" readonly></textarea>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">
-            💡 用法：点上面绿色按钮复制 → 粘进 Gemini 对话框发出去 → 手机点 Live 波形图标直接和活人外教开聊！聊完喊一句 <strong>Wrap up</strong>，把复盘粘给 Antigravity 入库。
-          </p>
+          <div style="font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:9px;padding:10px 12px;margin-top:10px;line-height:1.6;">
+            <strong>⚠️ 3 条防跳戏铁律：</strong><br>
+            1. <strong>每天务必点「发起新对话」开一个干净新窗口</strong>（不要贴在昨天 Day 1 的旧窗口里，否则语音记忆会串台）；<br>
+            2. 电脑发完指令后，手机点开这条刚同步的新对话 → 点右下角波形图标开语音；<br>
+            3. 练完挂断语音后，在文字框发一句「<strong>请根据刚才的语音记录输出 Wrap up 复盘</strong>」，复制发给 Antigravity 入库！
+          </div>
         </div>
 
         <!-- Tab 3: 语病闪卡 -->
@@ -1189,20 +1192,28 @@ ${scriptText}
 
 准备好了请用一句简短热情的美式英文打个招呼，然后直接带我读第 1 句！`;
   } else if (geminiMode === "day2") {
-    text = `你现在是我的地道美式英语（US English）口语外教兼对戏搭档。
-我们正在练习【${sc.id} ${sc.title} - ${lvLabel}】，今天是 **Day 2：同看同一份脚本·分角色对戏**。
+    const firstSpeaker = (variant && variant.acts && variant.acts[0] && variant.acts[0].lines && variant.acts[0].lines[0])
+      ? variant.acts[0].lines[0].speaker
+      : "Ruby";
+    const partner = sc.partnerName || "对方";
+    const openerRule = firstSpeaker === "Ruby"
+      ? `本剧本第 1 句由我（Ruby）先开口！请先回复一句简短的 “Ready! Go ahead with Line 1, Ruby.” 然后保持安静等我念完第 1 句，你再严格接第 2 句（${partner} 的台词）。`
+      : `本剧本第 1 句由你（${partner}）先开口！当我说“开始”或“Let's start”后，你直接一字不差地念出第 1 句，然后立刻停下来等我念第 2 句（Ruby 的台词）。`;
+
+    text = `你现在是我的地道美式英语（US English）对戏搭档。
+我们正在练习【${sc.id} ${sc.title} - ${lvLabel}】，今天是 **Day 2：严格照脚本分角色对戏（STRICT SCRIPT MODE）**。
 
 【我们共同看的完整脚本】
 ${scriptText}
 
-【对戏规则（非常重要）】
-1. 你扮演 **${sc.partnerName || "对方"}**，我看着手头的脚本扮演 **Ruby**。
-2. 请严格按照脚本里 ${sc.partnerName || "对方"} 的台词，用极度自然、有情绪起伏的真人美式口语说出来，每次只说你这一轮的台词，说完就停下来等我念 Ruby 的台词。
-3. 我念台词时请耐心听完，不要中途打断我；即使稍微停顿也自然等我说完再接下一句。
-4. 顺完一遍后，问我一句要不要互换角色（“Want to switch roles?”）——如果我同意，你就演 Ruby，让我亲耳听你用真人语调示范 Ruby 的台词！
-5. 当我说 “Wrap up” 时，给我 2 条最值钱的语调/流畅度小建议。
+【防跳戏死命令（务必 100% 严格遵守）】
+1. 角色分工：你只扮演 **${partner}**，我只扮演 **Ruby**。
+2. 严禁即兴发挥、严禁改词、严禁自己加台词、严禁跳行、严禁一次念两轮！你每次只能**一字不差地**念出脚本里轮到 ${partner} 的那一句台词，念完立刻停下来等我念下一句 Ruby 的台词。
+3. 开头顺序：${openerRule}
+4. 如果我念台词时稍微停顿或念错，请耐心等我说完，绝对不要抢话、不要跳戏、不要自己接自由聊天。
+5. 直到整份脚本最后一句全部念完后，才问我一句：“Want to switch roles?”（如果我同意互换角色，你就严格照念 Ruby 的台词，我来念 ${partner} 的台词）。
 
-准备好了请直接入戏，等我先开口或由你顺着脚本开启第 1 句！`;
+请先用一句话确认你已完全理解“严禁即兴改词、严格按行号对戏”的规则，准备好随时开始！`;
   } else {
     const levelStyle = state.level === "easy"
       ? "请以生活化、自然好上口的短句为主（每句 6–14 个词左右），先让我聊得流畅自信，不要用太拗口的书面长句吓到我。"
